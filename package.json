@@ -1,0 +1,57 @@
+{
+  "name": "mobile-shop-inventory",
+  "version": "1.0.0",
+  "description": "Complete Mobile Shop Management System for Pakistan",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:dev": "electron . --devtools",
+    "dev": "electron . --enable-logging --devtools",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --publish=never",
+    "package": "electron-packager . 'Mobile Shop Inventory' --platform=win32 --arch=x64 --out=dist --overwrite"
+  },
+  "keywords": [
+    "mobile shop",
+    "inventory",
+    "pos",
+    "pakistan",
+    "retail"
+  ],
+  "author": "Mobile Shop Developer",
+  "license": "MIT",
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "electron": "^22.3.27",
+    "electron-builder": "^24.6.4",
+    "electron-packager": "^17.1.2",
+    "electron-rebuild": "^3.2.9"
+  },
+  "dependencies": {
+    "quagga": "^0.12.1",
+    "sqlite3": "^5.1.6"
+  },
+  "build": {
+    "appId": "com.mobileshop.inventory",
+    "productName": "Mobile Shop Inventory",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "renderer/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg"
+    },
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jabbar Mobiles - Pakistan</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; connect-src 'self';">
+    <link rel="stylesheet" href="style.css">
+    <script src="../node_modules/quagga/dist/quagga.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>📱 Abdull Jabbar Mobiles</h2>
+                <p>Pakistan</p>
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active" data-page="dashboard">
+                    <span class="icon">📊</span> Dashboard
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="products">
+                    <span class="icon">📱</span> Products
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="sold-products">
+                    <span class="icon">📦</span> Sold Out
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="pos">
+                    <span class="icon">💰</span> Point of Sale
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="khata">
+                    <span class="icon">📒</span> Khata
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="sales">
+                    <span class="icon">📈</span> Sales History
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="reports">
+                    <span class="icon">📋</span> Reports
+                </a></li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <p>v1.0.0</p>
+                <p>Made in Pakistan 🇵🇰</p>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page active">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                    <p>Welcome to your mobile shop management system</p>
+                </div>
+                
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <h3>Today's Sales</h3>
+                            <p class="stat-number" id="todaySales">Rs. 0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">🛒</div>
+                        <div class="stat-content">
+                            <h3>Orders Today</h3>
+                            <p class="stat-number" id="todayOrders">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">📱</div>
+                        <div class="stat-content">
+                            <h3>Total Products</h3>
+                            <p class="stat-number" id="totalProducts">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-content">
+                            <h3>Low Stock Alert</h3>
+                            <p class="stat-number" id="lowStock">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-actions">
+                    <button class="btn btn-primary" onclick="showPage('pos')">
+                        💰 New Sale
+                    </button>
+                    <button class="btn btn-secondary" onclick="showPage('products')">
+                        📱 Add Product
+                    </button>
+                    <button class="btn btn-secondary" onclick="showPage('reports')">
+                        📊 View Reports
+                    </button>
+                </div>
+                
+                <div class="recent-sales">
+                    <h3>Recent Sales</h3>
+                    <div id="recentSalesList" class="sales-list">
+                        <!-- Recent sales will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Page -->
+            <div id="products" class="page">
+                <div class="page-header">
+                    <div class="page-header-text">
+                        <h1>Products Management</h1>
+                        <p class="page-subtitle">In-stock inventory only (stock &gt; 0)</p>
+                    </div>
+                    <div class="page-header-actions">
+                        <button class="btn btn-primary" onclick="showAddProductForm()">
+                            ➕ Add New Product
+                        </button>
+                        <div class="scanner-status-indicator">
+                            <span class="status-dot" id="productScannerStatus"></span>
+                            <span id="productScannerStatusText">USB Scanner: Ready</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="products-controls">
+                    <input type="text" id="productSearch" placeholder="Search products..." class="search-input">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="">All Categories</option>
+                        <option value="Android">Android</option>
+                        <option value="iOS">iOS</option>
+                        <option value="Accessories">Accessories</option>
+                    </select>
+                </div>
+                
+                <div class="products-table-container">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Brand</th>
+                                <th>Category</th>
+                                <th>Purchase Price</th>
+                                <th>Selling Price</th>
+                                <th>Stock</th>
+                                <th>Profit</th>
+                                <th>Warranty</th>
+                                <th>Barcodes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <!-- Products will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sold out (zero stock) — same product records; sales history unchanged -->
+            <div id="sold-products" class="page">
+                <div class="page-header">
+                    <div class="page-header-text">
+                        <h1>Sold Out Products</h1>
+                        <p class="page-subtitle">Products with no stock left. They leave this list when you add stock (Edit).</p>
+                    </div>
+                </div>
+                <div class="products-controls">
+                    <input type="text" id="soldProductSearch" placeholder="Search sold-out products..." class="search-input">
+                    <select id="soldCategoryFilter" class="filter-select">
+                        <option value="">All Categories</option>
+                        <option value="Android">Android</option>
+                        <option value="iOS">iOS</option>
+                        <option value="Accessories">Accessories</option>
+                    </select>
+                </div>
+                <div class="products-table-container">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Brand</th>
+                                <th>Category</th>
+                                <th>Purchase Price</th>
+                                <th>Selling Price</th>
+                                <th>Stock</th>
+                                <th>Profit</th>
+                                <th>Warranty</th>
+                                <th>Barcodes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="soldProductsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Point of Sale Page -->
+            <div id="pos" class="page">
+                <div class="page-header">
+                    <h1>Point of Sale (POS)</h1>
+                    <p>Select products to sell</p>
+                    <div class="scanner-status-indicator">
+                        <span class="status-dot" id="usbScannerStatus"></span>
+                        <span id="usbScannerStatusText">USB Scanner: Ready</span>
+                    </div>
+                </div>
+                
+                <div class="pos-container">
+                    <div class="pos-products">
+                        <div class="pos-search">
+                            <input type="text" id="posSearch" placeholder="Search products for sale..." class="search-input">
+                            <div class="barcode-search">
+                                <input type="text" id="posBarcodeSearch" placeholder="Scan barcode..." class="search-input">
+                                <button type="button" class="btn btn-secondary" onclick="startPOSBarcodeScanner()">
+                                    📷 Scan
+                                </button>
+                                <small class="shortcut-hint">Press Ctrl+B for quick scan • USB HID scanner active</small>
+                            </div>
+                        </div>
+                        
+                        <div class="product-grid" id="posProductGrid">
+                            <!-- Products for sale will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="pos-cart">
+                        <h3>Shopping Cart</h3>
+                        <div id="cartItems" class="cart-items">
+                            <!-- Cart items will appear here -->
+                        </div>
+                        
+                        <div class="cart-total">
+                            <div class="total-line">
+                                <span>Subtotal:</span>
+                                <span id="cartSubtotal">Rs. 0</span>
+                            </div>
+                            <div class="total-line total-final">
+                                <span>Total:</span>
+                                <span id="cartTotal">Rs. 0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="customer-info">
+                            <input type="text" id="customerName" placeholder="Customer Name (Optional)" class="input-field">
+                            <input type="tel" id="customerPhone" placeholder="Phone Number (Optional)" class="input-field">
+                            <input type="tel" id="customerCNIC" placeholder="CNIC" class="input-field">
+                            <div class="form-row">
+                                <select id="paymentMethod" class="input-field">
+                                    <option value="Cash">Cash</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="JazzCash">JazzCash</option>
+                                    <option value="EasyPaisa">EasyPaisa</option>
+                                    <option value="Khata">Khata</option>
+                                </select>
+                                <select id="khataCustomerSelect" class="input-field" style="display:none"></select>
+                                <button id="addKhataCustomerBtn" class="btn btn-secondary" type="button" style="display:none" onclick="openAddCustomerModal()">+ Customer</button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group" style="width:100%">
+                                <label for="cartDiscountInput">Discount (Rs.)</label>
+                                <input type="number" id="cartDiscountInput" class="input-field" min="0" step="1" placeholder="0" oninput="applyCartDiscount()">
+                                <small class="form-text">Flat discount in rupees applied to this sale.</small>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-full" onclick="processSale()" id="checkoutBtn" disabled>
+                            💳 Process Sale
+                        </button>
+                        <br>
+                        <button class="btn btn-secondary btn-full" onclick="clearCart()">
+                            🗑️ Clear Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales History Page -->
+            <div id="sales" class="page">
+                <div class="page-header">
+                    <h1>Sales History</h1>
+                    <div class="sales-controls">
+                        <input type="date" id="salesDate" class="date-input">
+                        <input type="month" id="salesMonth" class="date-input" style="margin-left:8px">
+                        <button class="btn btn-secondary" onclick="loadMonthlySalesHistory()">Monthly</button>
+                    </div>
+                </div>
+                
+                <div class="sales-summary" id="salesSummary">
+                    <!-- Sales summary will be loaded here -->
+                </div>
+                
+                <div class="sales-table-container">
+                    <table class="sales-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Time</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Payment</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody">
+                            <!-- Sales will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Khata Page -->
+            <div id="khata" class="page">
+                <div class="page-header">
+                    <h1>Khata (Customer Credit)</h1>
+                    <div class="page-header-actions">
+                        <button class="btn btn-primary" onclick="openAddCustomerModal()">➕ Add Customer</button>
+                        <button class="btn btn-secondary" onclick="refreshKhataData()">🔄 Refresh</button>
+                        <button class="btn btn-success" onclick="exportKhataData()">📊 Export CSV</button>
+                        <button class="btn btn-info" onclick="showKhataStatistics()">📈 Statistics</button>
+                        <button class="btn btn-warning" onclick="bulkUpdateCustomerBalances()">⚡ Bulk Update</button>
+                        <button class="btn btn-secondary" onclick="importKhataData()">📥 Import CSV</button>
+                    </div>
+                </div>
+                <div class="khata-help">
+                    <details>
+                        <summary>💡 How to edit customer balances</summary>
+                        <div class="help-content">
+                            <p><strong>To edit customer balances:</strong></p>
+                            <ul>
+                                <li><strong>💰 Balance button:</strong> Click to set a new absolute balance</li>
+                                <li><strong>⚡ Quick button:</strong> Click to make relative adjustments (+100 for credit, -50 for debit)</li>
+                                <li><strong>✏️ Edit button:</strong> Click to edit all customer details including balance</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+                <div class="khata-container">
+                    <div id="khataStats" class="stats-section">
+                        <!-- Statistics will be displayed here -->
+                    </div>
+                    <div class="customers-list">
+                        <h3>Customers</h3>
+                        <div class="search-container">
+                            <input type="text" id="customerSearch" class="input-field" placeholder="Search customers by name, phone, or address..." onkeyup="filterCustomers()">
+                            <button class="btn btn-secondary" onclick="clearCustomerSearch()">Clear</button>
+                        </div>
+                        <div class="customers-table-container">
+                            <table class="customers-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Address</th>
+                                        <th>Balance</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersTable">
+                                    <!-- Customers will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="customer-ledger">
+                        <h3 id="ledgerTitle">Ledger</h3>
+                        <div id="ledgerList" class="ledger-list"></div>
+                        <div class="ledger-actions">
+                            <input type="number" id="paymentAmount" class="input-field" placeholder="Payment Amount" min="0" step="0.01">
+                            <select id="paymentMethodKhata" class="input-field">
+                                <option value="Cash">Cash</option>
+                                <option value="EasyPaisa">EasyPaisa</option>
+                                <option value="JazzCash">JazzCash</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <input type="text" id="paymentNote" class="input-field" placeholder="Note (optional)">
+                            <button class="btn btn-primary" onclick="addKhataPayment()">➕ Add Payment</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports" class="page">
+                <div class="page-header">
+                    <h1>Reports & Analytics</h1>
+                    <p>Business insights and analytics</p>
+                </div>
+                
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>💰 Daily Sales Report</h3>
+                        <p>View detailed daily sales performance</p>
+                        <button class="btn btn-primary" onclick="generateDetailedReport()">Generate Report</button>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>📊 Product Performance</h3>
+                        <p>Top selling products and categories</p>
+                        <button class="btn btn-primary" onclick="generateDetailedReport()">View Analysis</button>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>📈 Monthly Revenue</h3>
+                        <p>Monthly revenue trends and growth</p>
+                        <button class="btn btn-primary" onclick="generateInventoryReport()">View Chart</button>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>⚠️ Inventory Alerts</h3>
+                        <p>Low stock and reorder notifications</p>
+                        <button class="btn btn-primary" onclick="generateInventoryReport()">Check Inventory</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Product</h2>
+                <span class="close" onclick="closeProductModal()">&times;</span>
+            </div>
+            
+            <form id="productForm" class="modal-body">
+                <input type="hidden" id="productId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productName">Product Name</label>
+                        <input type="text" id="productName" required class="input-field">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productBrand">Brand</label>
+                        <select id="productBrand" required class="input-field">
+                            <option value="">Select Brand</option>
+                            <option value="Apple">Apple</option>
+                            <option value="Samsung">Samsung</option>
+                            <option value="OnePlus">OnePlus</option>
+                            <option value="Xiaomi">Xiaomi</option>
+                            <option value="Oppo">Oppo</option>
+                            <option value="Vivo">Vivo</option>
+                            <option value="Realme">Realme</option>
+                            <option value="Huawei">Huawei</option>
+                            <option value="Generic">Generic</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="productModel">Model</label>
+                        <input type="text" id="productModel" required class="input-field">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productCategory">Category</label>
+                        <select id="productCategory" required class="input-field">
+                            <option value="">Select Category</option>
+                            <option value="Android">Android</option>
+                            <option value="iOS">iOS</option>
+                            <option value="Accessories">Accessories</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="purchasePrice">Purchase Price (Rs.)</label>
+                        <input type="number" id="purchasePrice" required class="input-field" min="0" step="0.01">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sellingPrice">Selling Price (Rs.)</label>
+                        <input type="number" id="sellingPrice" required class="input-field" min="0" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="stockQuantity">Stock Quantity</label>
+                        <input type="number" id="stockQuantity" required class="input-field" min="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productWarranty">Warranty</label>
+                        <input type="text" id="productWarranty" class="input-field" placeholder="e.g., 12 months, 2 years">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group profit-display">
+                        <label>Profit per Unit</label>
+                        <span id="profitDisplay" class="profit-amount">Rs. 0</span>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Barcodes</label>
+                        <div id="barcodesContainer">
+                            <div class="barcode-entry">
+                                <input type="text" class="barcode-input input-field" placeholder="Scan or enter barcode">
+                                <select class="barcode-type-select">
+                                    <option value="UPC">UPC</option>
+                                    <option value="EAN">EAN</option>
+                                    <option value="IMEI">IMEI</option>
+                                    <option value="Serial">Serial</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="scanBarcode(this)">
+                                    📷 Scan
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="removeBarcode(this)" style="display: none;">
+                                    ❌
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="addBarcodeField()">
+                            ➕ Add Another Barcode
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productDescription">Description</label>
+                    <textarea id="productDescription" class="input-field" rows="3" placeholder="Product description..."></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">💾 Save Product</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeProductModal()">❌ Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Barcode Scanner Modal -->
+    <div id="barcodeScannerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="scannerModalTitle">Barcode Scanner</h2>
+                <span class="close" onclick="closeBarcodeScanner()">&times;</span>
+            </div>
+            
+            <div class="modal-body">
+                <div class="scanner-container">
+                    <div class="scanner-mode-indicator">
+                        <p id="scannerModeText">Scanner ready. Click "Start Scanner" to begin.</p>
+                    </div>
+                    <div id="barcodeScanner" class="scanner-view">
+                        <!-- Scanner will be initialized here -->
+                    </div>
+                    <div class="scanner-controls">
+                        <button type="button" class="btn btn-primary" onclick="startScanner()">
+                            🔄 Start Scanner
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="stopScanner()">
+                            ⏹️ Stop Scanner
+                        </button>
+                    </div>
+                    <div class="scanner-status">
+                        <p id="scannerStatus">Scanner ready. Click "Start Scanner" to begin.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Not Found Modal -->
+    <div id="productNotFoundModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Product Not Found</h2>
+                <span class="close" onclick="closeProductNotFoundModal()">&times;</span>
+            </div>
+            
+            <div class="modal-body">
+                <div class="product-not-found-content">
+                    <p><strong>Barcode:</strong> <span id="scannedBarcode"></span></p>
+                    <p>This product is not in your inventory.</p>
+                    <div class="product-not-found-actions">
+                        <button type="button" class="btn btn-primary" onclick="addNewProductFromBarcode()">
+                            ➕ Add New Product
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="closeProductNotFoundModal()">
+                            ❌ Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMEI Selection Modal -->
+    <div id="imeiSelectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="imeiModalTitle">Select IMEI</h2>
+                <span class="close" onclick="document.getElementById('imeiSelectModal').classList.remove('active')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="imeiList" class="imei-list"></div>
+            </div>
+            <div class="modal-actions">
+                <button id="confirmImeiBtn" class="btn btn-primary">Add to Cart</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('imeiSelectModal').classList.remove('active')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Modal -->
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content invoice-modal">
+            <div class="modal-header">
+                <h2>Invoice Generated</h2>
+                <span class="close" onclick="closeInvoiceModal()">&times;</span>
+            </div>
+            
+            <div class="modal-body">
+                <div id="invoiceContent" class="invoice-content">
+                    <!-- Invoice content will be generated here -->
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="printInvoice()">🖨️ Print Invoice</button>
+                    <button class="btn btn-secondary" onclick="closeInvoiceModal()">✅ Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div id="addCustomerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="customerModalTitle">Add Customer</h2>
+                <span class="close" onclick="closeAddCustomerModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editCustomerId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="customerNameInput">Name *</label>
+                        <input id="customerNameInput" class="input-field" type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerPhoneInput">Phone</label>
+                        <input id="customerPhoneInput" class="input-field" type="text">
+                    </div>
+                    <div class="form-group">
+                        <label for="customerCnicInput">CNIC</label>
+                        <input id="customerCnicInput" class="input-field" type="text" placeholder="e.g., 35202-1234567-8">
+                        <small class="form-text">Optional. Will appear on Khata invoices.</small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="width:100%">
+                        <label for="customerAddressInput">Address</label>
+                        <input id="customerAddressInput" class="input-field" type="text">
+                    </div>
+                </div>
+                <div class="form-row" id="balanceRow" style="display:none">
+                    <div class="form-group">
+                        <label for="customerBalanceInput">Balance</label>
+                        <input id="customerBalanceInput" class="input-field" type="number" step="0.01" min="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="saveCustomer()">Save</button>
+                <button class="btn btn-secondary" onclick="closeAddCustomerModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Ledger Entry Modal -->
+    <div id="editLedgerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Ledger Entry</h2>
+                <span class="close" onclick="closeEditLedgerModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editLedgerId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editLedgerAmount">Amount *</label>
+                        <input id="editLedgerAmount" class="input-field" type="number" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editLedgerNote">Note</label>
+                        <input id="editLedgerNote" class="input-field" type="text">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="width:100%">
+                        <label for="editLedgerType">Type</label>
+                        <input id="editLedgerType" class="input-field" type="text" readonly>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="saveLedgerEntry()">Update</button>
+                <button class="btn btn-secondary" onclick="closeEditLedgerModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Balance Modal -->
+    <div id="updateBalanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Update Customer Balance</h2>
+                <span class="close" onclick="closeUpdateBalanceModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="updateBalanceCustomerId">
+                <div class="form-row">
+                    <div class="form-group" style="width:100%">
+                        <label>Customer</label>
+                        <div class="customer-info-display">
+                            <strong id="updateBalanceCustomerName"></strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Current Balance</label>
+                        <div class="balance-display">
+                            <span id="currentBalance" class="current-balance"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="newBalanceInput">New Balance</label>
+                        <input id="newBalanceInput" class="input-field" type="number" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="width:100%">
+                        <label for="balanceAdjustmentNote">Note (Optional)</label>
+                        <input id="balanceAdjustmentNote" class="input-field" type="text" placeholder="Reason for balance change">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="saveUpdatedBalance()">Update Balance</button>
+                <button class="btn btn-secondary" onclick="closeUpdateBalanceModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirm Delete</h2>
+                <span class="close" onclick="closeDeleteConfirmModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p id="deleteConfirmMessage">Are you sure you want to delete this item?</p>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+                <button class="btn btn-secondary" onclick="closeDeleteConfirmModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMEI Input Modal -->
+    <div id="imeiInputModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="imeiModalTitle">Enter IMEI</h2>
+                <span class="close" onclick="closeImeiInputModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="imeiProductId">
+                <div class="form-group">
+                    <label for="imeiInput">IMEI Number (Optional)</label>
+                    <input id="imeiInput" class="input-field" type="text" placeholder="Enter IMEI number">
+                    <small class="form-text">Leave blank if no IMEI is available</small>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="confirmImeiInput()">Add to Cart</button>
+                <button class="btn btn-secondary" onclick="closeImeiInputModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Input Modal -->
+    <div id="genericInputModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="genericInputTitle">Input Required</h2>
+                <span class="close" onclick="closeGenericInputModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="genericInputLabel" id="genericInputLabelText">Enter value:</label>
+                    <input id="genericInput" class="input-field" type="text" placeholder="">
+                    <small class="form-text" id="genericInputHelp"></small>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="confirmGenericInput()">Confirm</button>
+                <button class="btn btn-secondary" onclick="closeGenericInputModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+    <script src="barcodeHandler.js"></script>
+</body>
+</html>
