@@ -1,7 +1,7 @@
 # Mobile Shop Inventory System
 
 A complete mobile shop management system for Pakistan with barcode scanning capabilities.
-
+Electron inventory & POS system for mobile shops — barcode scanning, stock, sales and invoices in PKR
 ## Features
 
 ### 📱 Product Management
