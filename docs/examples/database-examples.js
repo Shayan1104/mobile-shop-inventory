@@ -1,4 +1,4 @@
-const db = require('./database');
+const db = require('../../database');
 
 // Example usage of the new database functionality
 async function demonstrateDatabaseFeatures() {

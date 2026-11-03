@@ -5,6 +5,10 @@ out/
 release/
 build/
 
+# Local database files
+*.db
+*.sqlite
+
 # Logs and local env
 *.log
 npm-debug.log*

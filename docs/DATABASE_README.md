@@ -353,7 +353,7 @@ The new schema is backward compatible. Existing data will be preserved, and new 
 Run the example file to test all functionality:
 
 ```bash
-node database-examples.js
+node docs/examples/database-examples.js
 ```
 
 This will demonstrate all database features and create sample data.
